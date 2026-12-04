@@ -71,5 +71,7 @@ data class PlayerProgress(
     var energy: Int = 100,
     var selectedSpirit: Int = 0,
     val completedRunes: MutableSet<Int> = mutableSetOf(),
-    val spiritMastery: MutableMap<Int, SpiritMastery> = mutableMapOf()
+    val spiritMastery: MutableMap<Int, SpiritMastery> = mutableMapOf(),
+    val questProgress: MutableMap<String, QuestProgress> = mutableMapOf(),
+    val inventory: MutableMap<String, Int> = mutableMapOf()
 )
