@@ -1,11 +1,11 @@
-# JUMANJI 2.111.1 — Android Edition
+# JUMANJI 2.114.0 — Android Edition
 
 Native Android game prototype based on the gameplay architecture and world design in [JumanjiUE](https://github.com/erykjuraszczyk-ui/JumanjiUE).
 
 ## Current build
 
 - Android application ID: `com.eryk.jumanji`
-- Version: `2.111.1` (versionCode `211101`)
+- Version: `2.114.0` (versionCode `211400`)
 - Minimum Android: 8.0 / API 26
 - Target / compile SDK: 35
 - Kotlin + Android Canvas renderer; Java 17
@@ -27,7 +27,11 @@ The first Android milestone is a lightweight 2D top-down exploration prototype. 
 - deterministic atlas coordinate rules covered by unit tests;
 - nine distinct Spirit abilities with individual effects;
 - Spirit Mastery progression (levels 1–10), earned through rune discoveries;
-- locally persisted mastery for each Spirit and ability cost reductions as mastery grows.
+- locally persisted mastery for each Spirit and ability cost reductions as mastery grows;
+- a four-quest Adventure Journal for region discovery, rune activation and Spirit ability use;
+- one-time quest rewards (experience, energy and collectible items);
+- a persistent inventory with validated item IDs and a 30-item capacity;
+- an in-game journal and inventory overlay.
 
 The 2D renderer is a deliberate mobile-first prototype, not a claim that the final UE5 3D game has been ported. The long-term 3D direction remains Unreal Engine 5.8, aligned with JumanjiUE.
 
@@ -80,9 +84,10 @@ The Android prototype currently uses a local single-player rules implementation.
 1. Android vertical slice and device QA.
 2. Add authored region layouts, collision, environmental puzzles and richer quest state. **World Evolution 2.112 adds region discovery and persistence.**
 3. **Spirit Evolution 2.113** adds nine abilities, per-Spirit mastery progression and persistent mastery saves.
-4. Add inventory, collectible catalog, accessibility settings and audio.
-5. Introduce a shared versioned content schema with JumanjiUE.
-6. Evaluate Unreal Engine Android packaging for the 3D client and profile on REDMAGIC 7.
+4. **Adventure Evolution 2.114** adds quest objectives, one-time rewards, inventory persistence and a journal overlay.
+5. Add authored item pickups, quest chains, accessibility settings and audio.
+6. Introduce a shared versioned content schema with JumanjiUE.
+7. Evaluate Unreal Engine Android packaging for the 3D client and profile on REDMAGIC 7.
 
 ## License and assets
 
