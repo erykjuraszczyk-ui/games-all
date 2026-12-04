@@ -18,6 +18,8 @@ class JumanjiGameView(
 ) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val progress = PlayerProgress()
+    private val discoveredRegions = mutableSetOf<Int>()
+    private var currentRegionId = 0
     private var lastFrameNanos = 0L
     private var moveX = 0f
     private var moveY = 0f
@@ -50,6 +52,10 @@ class JumanjiGameView(
         progress.selectedSpirit = prefs.getInt("spirit", 0).coerceIn(0, 8)
         val saved = prefs.getString("runes", "") ?: ""
         saved.split(",").mapNotNull { it.toIntOrNull() }.forEach { progress.completedRunes.add(it) }
+        val knownRegions = prefs.getString("regions", "") ?: ""
+        knownRegions.split(",").mapNotNull { it.toIntOrNull() }.forEach { discoveredRegions.add(it) }
+        currentRegionId = WorldEvolution.regionAt(progress.x, progress.y, worldWidth, worldHeight)
+        discoveredRegions.add(currentRegionId)
     }
 
     fun saveProgress() {
@@ -61,6 +67,7 @@ class JumanjiGameView(
             .putInt("energy", progress.energy)
             .putInt("spirit", progress.selectedSpirit)
             .putString("runes", progress.completedRunes.joinToString(","))
+            .putString("regions", discoveredRegions.sorted().joinToString(","))
             .apply()
     }
 
@@ -81,6 +88,16 @@ class JumanjiGameView(
         val speed = 245f
         progress.x = (progress.x + moveX * speed * dt).coerceIn(45f, worldWidth - 45f)
         progress.y = (progress.y + moveY * speed * dt).coerceIn(45f, worldHeight - 45f)
+        val nextRegionId = WorldEvolution.regionAt(progress.x, progress.y, worldWidth, worldHeight)
+        if (nextRegionId != currentRegionId) {
+            currentRegionId = nextRegionId
+            if (WorldEvolution.discover(nextRegionId, discoveredRegions, GameCatalog.regions.size)) {
+                val region = GameCatalog.regions[nextRegionId]
+                message = "Odkryto: ${region.name}"
+                messageTimer = 3.5f
+                saveProgress()
+            }
+        }
         cameraX = (progress.x - width * 0.5f).coerceIn(0f, max(0f, worldWidth - width))
         cameraY = (progress.y - height * 0.5f).coerceIn(0f, max(0f, worldHeight - height))
         if (messageTimer > 0f) messageTimer -= dt
@@ -204,7 +221,9 @@ class JumanjiGameView(
         p.color = 0xFFFFFFFF.toInt()
         p.textSize = 18f
         p.textAlign = Paint.Align.CENTER
-        canvas.drawText("RUNY  ${progress.completedRunes.size}/${GameCatalog.runes.size}", w * 0.5f, 58f, p)
+        canvas.drawText("RUNY  ${progress.completedRunes.size}/${GameCatalog.runes.size}", w * 0.5f, 48f, p)
+        p.textSize = 14f
+        canvas.drawText("ODKRYTE REGIONY  ${discoveredRegions.size}/${GameCatalog.regions.size}", w * 0.5f, 68f, p)
         p.textAlign = Paint.Align.LEFT
 
         drawPanel(canvas, w - 260f, 20f, w - 22f, 94f)
@@ -263,6 +282,14 @@ class JumanjiGameView(
         drawPanel(canvas, left, top, left + 285f, top + 185f)
         p.color = 0xFF315D48.toInt()
         canvas.drawRect(left + 12f, top + 12f, left + 273f, top + 173f, p)
+        val cellW = 261f / 5f
+        val cellH = 161f / 2f
+        GameCatalog.regions.forEach { region ->
+            val col = region.id % 5
+            val row = region.id / 5
+            p.color = if (discoveredRegions.contains(region.id)) 0xFF9AD9A7.toInt() else 0xFF52685B.toInt()
+            canvas.drawRect(left + 12f + col * cellW + 2f, top + 12f + row * cellH + 2f, left + 12f + (col + 1) * cellW - 2f, top + 12f + (row + 1) * cellH - 2f, p)
+        }
         p.color = 0xFF64B7C3.toInt()
         canvas.drawLine(left + 85f, top + 12f, left + 125f, top + 173f, p)
         p.color = 0xFFFFE08A.toInt()
