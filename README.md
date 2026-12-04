@@ -24,7 +24,10 @@ The first Android milestone is a lightweight 2D top-down exploration prototype. 
 - a compact map overlay and HUD;
 - persistent discovery of the ten world regions, with first-entry notifications;
 - a fog-of-discovery style mini-map that distinguishes visited and unvisited regions;
-- deterministic atlas coordinate rules covered by unit tests.
+- deterministic atlas coordinate rules covered by unit tests;
+- nine distinct Spirit abilities with individual effects;
+- Spirit Mastery progression (levels 1–10), earned through rune discoveries;
+- locally persisted mastery for each Spirit and ability cost reductions as mastery grows.
 
 The 2D renderer is a deliberate mobile-first prototype, not a claim that the final UE5 3D game has been ported. The long-term 3D direction remains Unreal Engine 5.8, aligned with JumanjiUE.
 
@@ -76,9 +79,10 @@ The Android prototype currently uses a local single-player rules implementation.
 
 1. Android vertical slice and device QA.
 2. Add authored region layouts, collision, environmental puzzles and richer quest state. **World Evolution 2.112 adds region discovery and persistence.**
-3. Add inventory, collectible catalog, accessibility settings and audio.
-4. Introduce a shared versioned content schema with JumanjiUE.
-5. Evaluate Unreal Engine Android packaging for the 3D client and profile on REDMAGIC 7.
+3. **Spirit Evolution 2.113** adds nine abilities, per-Spirit mastery progression and persistent mastery saves.
+4. Add inventory, collectible catalog, accessibility settings and audio.
+5. Introduce a shared versioned content schema with JumanjiUE.
+6. Evaluate Unreal Engine Android packaging for the 3D client and profile on REDMAGIC 7.
 
 ## License and assets
 
