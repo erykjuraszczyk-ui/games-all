@@ -62,6 +62,15 @@ class AdventureEvolutionTest {
         assertEquals(4, restored.inventory["sunleaf"])
     }
 
+    @Test fun legacySaveCompletesQuestsAlreadySatisfiedByWorldProgress() {
+        val progress = PlayerProgress()
+        AdventureEvolution.restore(progress, "", "", discoveredRegionCount = 10, activatedRuneCount = 0)
+
+        assertTrue(progress.questProgress["jungle_scout"]?.completed == true)
+        assertTrue(progress.questProgress["world_cartographer"]?.completed == true)
+        assertEquals(1, progress.inventory["compass_fragment"])
+    }
+
     @Test fun oldSaveCanSeedPriorExplorationAndRunes() {
         val progress = PlayerProgress()
         AdventureEvolution.restore(progress, "", "", discoveredRegionCount = 2, activatedRuneCount = 1)
