@@ -19,7 +19,8 @@ class AdventureEvolutionTest {
         assertEquals(1, rewards.size)
         assertTrue(progress.questProgress["rune_keeper"]?.completed == true)
         assertEquals(1, progress.inventory["ancient_shard"])
-        assertEquals(100, progress.experience)
+        assertEquals(2, progress.level)
+        assertEquals(0, progress.experience)
     }
 
     @Test fun completedQuestCannotGrantRewardsTwice() {
