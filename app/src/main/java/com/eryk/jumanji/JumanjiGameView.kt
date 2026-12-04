@@ -321,6 +321,47 @@ class JumanjiGameView(
         canvas.drawCircle(px, py, 6f, p)
     }
 
+    private fun drawAdventurePanel(canvas: Canvas) {
+        val left = width * 0.5f - 245f
+        val top = 118f
+        val right = width * 0.5f + 245f
+        val bottom = 475f
+        drawPanel(canvas, left, top, right, bottom)
+        p.color = 0xFFFFFFFF.toInt()
+        p.typeface = Typeface.DEFAULT_BOLD
+        p.textSize = 21f
+        canvas.drawText("DZIENNIK PRZYGÓD", left + 22f, top + 32f, p)
+        p.typeface = Typeface.DEFAULT
+        var y = top + 66f
+        AdventureEvolution.quests.forEach { quest ->
+            val state = progress.questProgress[quest.id] ?: QuestProgress()
+            p.color = if (state.completed) 0xFF9BE3B0.toInt() else 0xFFFFD98A.toInt()
+            p.textSize = 16f
+            canvas.drawText(if (state.completed) "✓ ${quest.title}" else "○ ${quest.title}", left + 22f, y, p)
+            p.color = 0xFFE2EEE8.toInt()
+            p.textSize = 12f
+            canvas.drawText(quest.description, left + 22f, y + 17f, p)
+            canvas.drawText("${state.progress.coerceAtMost(quest.target)}/${quest.target}", right - 58f, y, p)
+            y += 52f
+        }
+        p.color = 0xFFFFFFFF.toInt()
+        p.typeface = Typeface.DEFAULT_BOLD
+        p.textSize = 17f
+        canvas.drawText("EKWIPUNEK ${progress.inventory.values.sum()}/${AdventureEvolution.INVENTORY_CAPACITY}", left + 22f, y + 3f, p)
+        p.typeface = Typeface.DEFAULT
+        p.textSize = 13f
+        val entries = progress.inventory.entries.toList()
+        if (entries.isEmpty()) {
+            p.color = 0xFFCFDDD5.toInt()
+            canvas.drawText("Pusty — nagrody z misji pojawią się tutaj.", left + 22f, y + 25f, p)
+        } else {
+            entries.take(4).forEachIndexed { index, entry ->
+                p.color = 0xFFCFDDD5.toInt()
+                canvas.drawText("${AdventureEvolution.itemName(entry.key)} × ${entry.value}", left + 22f + (index % 2) * 215f, y + 26f + (index / 2) * 20f, p)
+            }
+        }
+    }
+
     private fun drawPanel(canvas: Canvas, left: Float, top: Float, right: Float, bottom: Float) {
         p.color = 0xCC10251F.toInt()
         canvas.drawRoundRect(RectF(left, top, right, bottom), 18f, 18f, p)
