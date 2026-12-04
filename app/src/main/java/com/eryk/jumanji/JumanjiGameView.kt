@@ -238,9 +238,9 @@ class JumanjiGameView(
         p.textSize = 17f
         canvas.drawText("DUCH: ${spirit.element}", w - 242f, 50f, p)
         canvas.drawText("Zmień postać  ↻", w - 242f, 76f, p)
-        val mastery = SpiritEvolution.masteryFor(progress, progress.selectedSpirit)
+        val rightMastery = SpiritEvolution.masteryFor(progress, progress.selectedSpirit)
         p.textSize = 14f
-        canvas.drawText("Mistrzostwo ${mastery.level}/10", w - 242f, 101f, p)
+        canvas.drawText("Mistrzostwo ${rightMastery.level}/10", w - 242f, 101f, p)
 
         if (messageTimer > 0f) {
             drawPanel(canvas, w * 0.5f - 260f, h - 92f, w * 0.5f + 260f, h - 40f)
