@@ -200,21 +200,21 @@ class JumanjiGameView(
         val xpNeed = GameRules.experienceToNextLevel(progress.level)
         drawBar(canvas, 300f, 96f, 105f, 13f, progress.experience.toFloat() / xpNeed, 0xFFFFD477.toInt())
 
-        drawPanel(canvas, w * 0.5f - 190f, 20f, 380f, 62f)
+        drawPanel(canvas, w * 0.5f - 190f, 20f, w * 0.5f + 190f, 82f)
         p.color = 0xFFFFFFFF.toInt()
         p.textSize = 18f
         p.textAlign = Paint.Align.CENTER
         canvas.drawText("RUNY  ${progress.completedRunes.size}/${GameCatalog.runes.size}", w * 0.5f, 58f, p)
         p.textAlign = Paint.Align.LEFT
 
-        drawPanel(canvas, w - 260f, 20f, 238f, 74f)
+        drawPanel(canvas, w - 260f, 20f, w - 22f, 94f)
         p.color = 0xFFFFFFFF.toInt()
         p.textSize = 17f
         canvas.drawText("DUCH: ${spirit.element}", w - 242f, 50f, p)
         canvas.drawText("Zmień postać  ↻", w - 242f, 76f, p)
 
         if (messageTimer > 0f) {
-            drawPanel(canvas, w * 0.5f - 260f, h - 92f, 520f, 52f)
+            drawPanel(canvas, w * 0.5f - 260f, h - 92f, w * 0.5f + 260f, h - 40f)
             p.color = 0xFFFFFFFF.toInt()
             p.textSize = 17f
             p.textAlign = Paint.Align.CENTER
@@ -260,7 +260,7 @@ class JumanjiGameView(
         val w = width.toFloat()
         val left = w - 310f
         val top = 112f
-        drawPanel(canvas, left, top, 285f, 185f)
+        drawPanel(canvas, left, top, left + 285f, top + 185f)
         p.color = 0xFF315D48.toInt()
         canvas.drawRect(left + 12f, top + 12f, left + 273f, top + 173f, p)
         p.color = 0xFF64B7C3.toInt()
