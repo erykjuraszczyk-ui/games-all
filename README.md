@@ -68,6 +68,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - Tap **AKCJA** near a glowing rune to activate it.
 - Tap the spirit panel in the top-right to cycle through the nine Great Spirits.
 - Tap **MAPA** to show or hide the mini-map.
+- Tap the center HUD journal label to open or close the Adventure Journal and Inventory.
 
 ## Source alignment
 
