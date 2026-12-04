@@ -76,8 +76,8 @@ object SpiritEvolution {
                 val id = parts[0].toIntOrNull()
                 val level = parts[1].toIntOrNull()
                 val xp = parts[2].toIntOrNull()
-                if (id in 0..8 && level != null && xp != null && level in 1..MAX_MASTERY_LEVEL && xp >= 0) {
-                    progress.spiritMastery[id!!] = SpiritMastery(level, xp)
+                if (id != null && id in 0..8 && level != null && xp != null && level in 1..MAX_MASTERY_LEVEL && xp >= 0) {
+                    progress.spiritMastery[id] = SpiritMastery(level, xp)
                 }
             }
         }
