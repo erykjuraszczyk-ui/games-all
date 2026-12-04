@@ -84,9 +84,17 @@ object AdventureEvolution {
                     AdventureEvent.RUNE_ACTIVATED -> activatedRuneCount
                     AdventureEvent.SPIRIT_ABILITY_USED -> 0
                 }
+                val seededProgress = priorProgress.coerceIn(0, quest.target)
+                val alreadyComplete = seededProgress >= quest.target
                 progress.questProgress[quest.id] = QuestProgress(
-                    progress = priorProgress.coerceIn(0, quest.target - 1)
+                    progress = seededProgress,
+                    completed = alreadyComplete
                 )
+                if (alreadyComplete) {
+                    GameRules.grantExperience(progress, quest.rewardExperience)
+                    progress.energy = (progress.energy + quest.rewardEnergy).coerceAtMost(100)
+                    addItem(progress, quest.rewardItemId, quest.rewardItemCount)
+                }
             }
         }
         sanitizeInventory(progress)
