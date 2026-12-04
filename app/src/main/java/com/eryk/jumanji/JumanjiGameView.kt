@@ -32,6 +32,7 @@ class JumanjiGameView(
     private var message = "Znajdź pradawne runy i obudź serce dżungli."
     private var messageTimer = 5f
     private var showMap = false
+    private var showAdventurePanel = false
     private var cameraX = 0f
     private var cameraY = 0f
     private val worldWidth = 2500f
@@ -58,6 +59,13 @@ class JumanjiGameView(
         currentRegionId = WorldEvolution.regionAt(progress.x, progress.y, worldWidth, worldHeight)
         discoveredRegions.add(currentRegionId)
         SpiritEvolution.restore(progress, prefs.getString("spirit_mastery", "") ?: "")
+        AdventureEvolution.restore(
+            progress,
+            prefs.getString("quest_progress", "") ?: "",
+            prefs.getString("inventory", "") ?: "",
+            discoveredRegions.size,
+            progress.completedRunes.size
+        )
     }
 
     fun saveProgress() {
@@ -71,6 +79,8 @@ class JumanjiGameView(
             .putString("runes", progress.completedRunes.joinToString(","))
             .putString("regions", discoveredRegions.sorted().joinToString(","))
             .putString("spirit_mastery", SpiritEvolution.encode(progress))
+            .putString("quest_progress", AdventureEvolution.encodeQuests(progress))
+            .putString("inventory", AdventureEvolution.encodeInventory(progress))
             .apply()
     }
 
@@ -98,6 +108,8 @@ class JumanjiGameView(
             if (WorldEvolution.discover(nextRegionId, discoveredRegions, GameCatalog.regions.size)) {
                 val region = GameCatalog.regions[nextRegionId]
                 message = "Odkryto: ${region.name}"
+                val questRewards = AdventureEvolution.recordEvent(progress, AdventureEvent.REGION_DISCOVERED)
+                if (questRewards.isNotEmpty()) message = questRewards.joinToString(" • ") { "Misja ukończona: ${it.questTitle}" }
                 messageTimer = 3.5f
                 saveProgress()
             }
@@ -212,7 +224,7 @@ class JumanjiGameView(
         p.color = 0xFFFFFFFF.toInt()
         p.textSize = 25f
         p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        canvas.drawText("JUMANJI  2.111.1", 42f, 54f, p)
+        canvas.drawText("JUMANJI  2.114.0", 42f, 54f, p)
         p.textSize = 17f
         p.typeface = Typeface.DEFAULT
         canvas.drawText("${spirit.name}  •  Poziom ${progress.level}", 42f, 82f, p)
@@ -230,7 +242,7 @@ class JumanjiGameView(
         p.textAlign = Paint.Align.CENTER
         canvas.drawText("RUNY  ${progress.completedRunes.size}/${GameCatalog.runes.size}", w * 0.5f, 48f, p)
         p.textSize = 14f
-        canvas.drawText("ODKRYTE REGIONY  ${discoveredRegions.size}/${GameCatalog.regions.size}", w * 0.5f, 68f, p)
+        canvas.drawText("DZIENNIK • dotknij, aby otworzyć", w * 0.5f, 68f, p)
         p.textAlign = Paint.Align.LEFT
 
         drawPanel(canvas, w - 260f, 20f, w - 22f, 118f)
@@ -253,6 +265,7 @@ class JumanjiGameView(
 
         drawControls(canvas)
         if (showMap) drawMiniMap(canvas)
+        if (showAdventurePanel) drawAdventurePanel(canvas)
     }
 
     private fun drawControls(canvas: Canvas) {
@@ -350,7 +363,7 @@ class JumanjiGameView(
                     messageTimer = 2.5f
                     saveProgress()
                 } else if (x > w * 0.38f && x < w * 0.65f && y < 95f) {
-                    showMap = !showMap
+                    showAdventurePanel = !showAdventurePanel
                 }
                 invalidate()
                 return true
@@ -399,6 +412,8 @@ class JumanjiGameView(
                 } else {
                     "Runa ${nearest.title} aktywowana! +35 XP, +30 mistrzostwa ducha."
                 }
+                val questRewards = AdventureEvolution.recordEvent(progress, AdventureEvent.RUNE_ACTIVATED)
+                if (questRewards.isNotEmpty()) message = questRewards.joinToString(" • ") { "Misja: ${it.questTitle} ukończona" }
                 messageTimer = 3.2f
                 saveProgress()
                 if (progress.completedRunes.size == GameCatalog.runes.size) {
@@ -411,7 +426,8 @@ class JumanjiGameView(
         val result = SpiritEvolution.activate(progress, progress.selectedSpirit)
         if (result != null) {
             spiritSpeedBoost = max(spiritSpeedBoost, result.speedBoostSeconds)
-            message = result.message
+            val questRewards = AdventureEvolution.recordEvent(progress, AdventureEvent.SPIRIT_ABILITY_USED)
+            message = if (questRewards.isNotEmpty()) questRewards.joinToString(" • ") { "Misja: ${it.questTitle} ukończona" } else result.message
             messageTimer = 2.8f
             saveProgress()
         } else {
