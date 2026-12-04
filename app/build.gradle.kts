@@ -11,8 +11,8 @@ android {
         applicationId = "com.eryk.jumanji"
         minSdk = 26
         targetSdk = 35
-        versionCode = 211101
-        versionName = "2.111.1"
+        versionCode = 211400
+        versionName = "2.114.0"
         testInstrumentationRunner = "android.test.InstrumentationTestRunner"
     }
 
