@@ -20,6 +20,7 @@ class JumanjiGameView(
     private val progress = PlayerProgress()
     private val discoveredRegions = mutableSetOf<Int>()
     private var currentRegionId = 0
+    private var spiritSpeedBoost = 0f
     private var lastFrameNanos = 0L
     private var moveX = 0f
     private var moveY = 0f
@@ -56,6 +57,7 @@ class JumanjiGameView(
         knownRegions.split(",").mapNotNull { it.toIntOrNull() }.forEach { discoveredRegions.add(it) }
         currentRegionId = WorldEvolution.regionAt(progress.x, progress.y, worldWidth, worldHeight)
         discoveredRegions.add(currentRegionId)
+        SpiritEvolution.restore(progress, prefs.getString("spirit_mastery", "") ?: "")
     }
 
     fun saveProgress() {
@@ -68,6 +70,7 @@ class JumanjiGameView(
             .putInt("spirit", progress.selectedSpirit)
             .putString("runes", progress.completedRunes.joinToString(","))
             .putString("regions", discoveredRegions.sorted().joinToString(","))
+            .putString("spirit_mastery", SpiritEvolution.encode(progress))
             .apply()
     }
 
@@ -85,7 +88,8 @@ class JumanjiGameView(
 
     private fun update(dt: Float) {
         if (dt <= 0f) return
-        val speed = 245f
+        if (spiritSpeedBoost > 0f) spiritSpeedBoost = (spiritSpeedBoost - dt).coerceAtLeast(0f)
+        val speed = 245f * if (spiritSpeedBoost > 0f) 1.5f else 1f
         progress.x = (progress.x + moveX * speed * dt).coerceIn(45f, worldWidth - 45f)
         progress.y = (progress.y + moveY * speed * dt).coerceIn(45f, worldHeight - 45f)
         val nextRegionId = WorldEvolution.regionAt(progress.x, progress.y, worldWidth, worldHeight)
@@ -212,6 +216,9 @@ class JumanjiGameView(
         p.textSize = 17f
         p.typeface = Typeface.DEFAULT
         canvas.drawText("${spirit.name}  •  Poziom ${progress.level}", 42f, 82f, p)
+        val mastery = SpiritEvolution.masteryFor(progress, progress.selectedSpirit)
+        p.textSize = 14f
+        canvas.drawText("Mistrzostwo ducha: ${mastery.level}/10", 42f, 105f, p)
         canvas.drawText("Energia", 42f, 111f, p)
         drawBar(canvas, 112f, 96f, 170f, 13f, progress.energy / 100f, 0xFF76D7B0.toInt())
         val xpNeed = GameRules.experienceToNextLevel(progress.level)
@@ -226,11 +233,14 @@ class JumanjiGameView(
         canvas.drawText("ODKRYTE REGIONY  ${discoveredRegions.size}/${GameCatalog.regions.size}", w * 0.5f, 68f, p)
         p.textAlign = Paint.Align.LEFT
 
-        drawPanel(canvas, w - 260f, 20f, w - 22f, 94f)
+        drawPanel(canvas, w - 260f, 20f, w - 22f, 118f)
         p.color = 0xFFFFFFFF.toInt()
         p.textSize = 17f
         canvas.drawText("DUCH: ${spirit.element}", w - 242f, 50f, p)
         canvas.drawText("Zmień postać  ↻", w - 242f, 76f, p)
+        val mastery = SpiritEvolution.masteryFor(progress, progress.selectedSpirit)
+        p.textSize = 14f
+        canvas.drawText("Mistrzostwo ${mastery.level}/10", w - 242f, 101f, p)
 
         if (messageTimer > 0f) {
             drawPanel(canvas, w * 0.5f - 260f, h - 92f, w * 0.5f + 260f, h - 40f)
@@ -334,7 +344,7 @@ class JumanjiGameView(
                     performAction()
                 } else if (mapButton.contains(x, y)) {
                     showMap = !showMap
-                } else if (x > w - 270f && y < 112f) {
+                } else if (x > w - 270f && y < 130f) {
                     progress.selectedSpirit = GameRules.nextSpirit(progress.selectedSpirit, GameCatalog.spirits.size)
                     message = "Wybrano: ${GameCatalog.spirits[progress.selectedSpirit].name}"
                     messageTimer = 2.5f
@@ -382,7 +392,13 @@ class JumanjiGameView(
             .minByOrNull { GameCatalog.distance(progress.x, progress.y, it.x, it.y) }
         if (nearest != null && GameCatalog.distance(progress.x, progress.y, nearest.x, nearest.y) < 115f) {
             if (GameRules.completeRune(progress, nearest.id)) {
-                message = "Runa ${nearest.title} aktywowana! +35 doświadczenia."
+                val masteryLevelled = SpiritEvolution.awardRune(progress, progress.selectedSpirit)
+                val mastery = SpiritEvolution.masteryFor(progress, progress.selectedSpirit)
+                message = if (masteryLevelled) {
+                    "${GameCatalog.spirits[progress.selectedSpirit].name}: mistrzostwo ${mastery.level}!"
+                } else {
+                    "Runa ${nearest.title} aktywowana! +35 XP, +30 mistrzostwa ducha."
+                }
                 messageTimer = 3.2f
                 saveProgress()
                 if (progress.completedRunes.size == GameCatalog.runes.size) {
@@ -392,12 +408,14 @@ class JumanjiGameView(
             }
             return
         }
-        if (progress.energy >= 20) {
-            progress.energy -= 20
-            message = "${GameCatalog.spirits[progress.selectedSpirit].ability} — energia wykorzystana."
-            messageTimer = 2.5f
+        val result = SpiritEvolution.activate(progress, progress.selectedSpirit)
+        if (result != null) {
+            spiritSpeedBoost = max(spiritSpeedBoost, result.speedBoostSeconds)
+            message = result.message
+            messageTimer = 2.8f
+            saveProgress()
         } else {
-            message = "Za mało energii. Odpocznij lub aktywuj runę."
+            message = "Za mało energii na zdolność ducha."
             messageTimer = 2.5f
         }
     }
